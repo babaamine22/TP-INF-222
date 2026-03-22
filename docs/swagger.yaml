@@ -1,0 +1,371 @@
+openapi: 3.0.0
+info:
+  title: Blog API - INF222 TAF1
+  description: API REST pour un système de gestion de blog avec articles
+  version: 1.0.0
+  contact:
+    name: Support
+    url: https://github.com
+
+servers:
+  - url: http://localhost:3000
+    description: Serveur de développement
+
+tags:
+  - name: Articles
+    description: Opérations sur les articles du blog
+
+paths:
+  /api/articles:
+    get:
+      tags:
+        - Articles
+      summary: Récupérer tous les articles
+      description: Retourne la liste de tous les articles avec support des filtres optionnels
+      parameters:
+        - name: categorie
+          in: query
+          description: Filtrer par catégorie
+          required: false
+          schema:
+            type: string
+            example: "Tech"
+        - name: auteur
+          in: query
+          description: Filtrer par auteur
+          required: false
+          schema:
+            type: string
+            example: "John Doe"
+        - name: date
+          in: query
+          description: Filtrer par date (format YYYY-MM-DD)
+          required: false
+          schema:
+            type: string
+            format: date
+            example: "2024-01-15"
+      responses:
+        '200':
+          description: Liste des articles récupérée avec succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Article'
+        '500':
+          description: Erreur serveur
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+
+    post:
+      tags:
+        - Articles
+      summary: Créer un nouvel article
+      description: Crée un nouvel article dans la base de données
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ArticleInput'
+      responses:
+        '201':
+          description: Article créé avec succès
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  article:
+                    $ref: '#/components/schemas/Article'
+        '400':
+          description: Validation échouée - champs obligatoires manquants
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '500':
+          description: Erreur serveur
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+
+  /api/articles/search:
+    get:
+      tags:
+        - Articles
+      summary: Rechercher des articles
+      description: Recherche des articles par titre ou contenu
+      parameters:
+        - name: query
+          in: query
+          description: Terme de recherche
+          required: true
+          schema:
+            type: string
+            example: "Node.js"
+      responses:
+        '200':
+          description: Résultats de recherche
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Article'
+        '400':
+          description: Paramètre query manquant ou vide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '500':
+          description: Erreur serveur
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+
+  /api/articles/{id}:
+    get:
+      tags:
+        - Articles
+      summary: Récupérer un article par ID
+      description: Retourne les détails d'un article spécifique
+      parameters:
+        - name: id
+          in: path
+          description: ID de l'article
+          required: true
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: Article trouvé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Article'
+        '400':
+          description: ID invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '404':
+          description: Article non trouvé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '500':
+          description: Erreur serveur
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+
+    put:
+      tags:
+        - Articles
+      summary: Mettre à jour un article
+      description: Met à jour les champs d'un article existant
+      parameters:
+        - name: id
+          in: path
+          description: ID de l'article
+          required: true
+          schema:
+            type: integer
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ArticleUpdate'
+      responses:
+        '200':
+          description: Article mis à jour avec succès
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  article:
+                    $ref: '#/components/schemas/Article'
+        '400':
+          description: Données invalides ou ID invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '404':
+          description: Article non trouvé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '500':
+          description: Erreur serveur
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+
+    delete:
+      tags:
+        - Articles
+      summary: Supprimer un article
+      description: Supprime un article de la base de données
+      parameters:
+        - name: id
+          in: path
+          description: ID de l'article
+          required: true
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: Article supprimé avec succès
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  id:
+                    type: integer
+        '400':
+          description: ID invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '404':
+          description: Article non trouvé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '500':
+          description: Erreur serveur
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+
+components:
+  schemas:
+    Article:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        titre:
+          type: string
+          example: "Introduction à Node.js"
+        contenu:
+          type: string
+          example: "Node.js est un runtime JavaScript côté serveur..."
+        auteur:
+          type: string
+          example: "Jean Dupont"
+        date:
+          type: string
+          format: date
+          example: "2024-01-15"
+        categorie:
+          type: string
+          example: "Général"
+        tags:
+          type: array
+          items:
+            type: string
+          example: ["javascript", "backend", "node.js"]
+        created_at:
+          type: string
+          format: date-time
+          example: "2024-01-15T10:30:00Z"
+        updated_at:
+          type: string
+          format: date-time
+          example: "2024-01-15T10:30:00Z"
+
+    ArticleInput:
+      type: object
+      required:
+        - titre
+        - contenu
+        - auteur
+      properties:
+        titre:
+          type: string
+          description: Titre de l'article (requis)
+          example: "Introduction à Express.js"
+        contenu:
+          type: string
+          description: Contenu de l'article (requis)
+          example: "Express.js est un framework web minimaliste..."
+        auteur:
+          type: string
+          description: Auteur de l'article (requis)
+          example: "Marie Martin"
+        date:
+          type: string
+          format: date
+          description: Date de l'article (optionnel, par défaut date du jour)
+          example: "2024-01-20"
+        categorie:
+          type: string
+          description: Catégorie de l'article (optionnel, par défaut "Général")
+          example: "Tech"
+        tags:
+          type: array
+          items:
+            type: string
+          description: Tags de l'article (optionnel)
+          example: ["express", "framework", "nodejs"]
+
+    ArticleUpdate:
+      type: object
+      properties:
+        titre:
+          type: string
+          description: Nouveau titre
+          example: "Mise à jour du titre"
+        contenu:
+          type: string
+          description: Nouveau contenu
+          example: "Contenu mis à jour..."
+        categorie:
+          type: string
+          description: Nouvelle catégorie
+          example: "Tutoriel"
+        tags:
+          type: array
+          items:
+            type: string
+          description: Nouveaux tags
+          example: ["updated", "tutorial"]
+
+    Erreur:
+      type: object
+      properties:
+        erreur:
+          type: string
+          description: Message d'erreur
+          example: "Article non trouvé"

@@ -1,0 +1,314 @@
+================================================================================
+                    RÉSUMÉ DU PROJET BLOG API
+                        INF222 TAF1
+================================================================================
+
+DATE: 22 Mars 2026
+STATUT: ✅ COMPLÉTÉ ET TESTÉ
+
+================================================================================
+1. DESCRIPTION DU PROJET
+================================================================================
+
+Construction d'une API REST complète pour un système de gestion de blog
+avec Node.js, Express.js et SQLite. L'API gère des articles avec CRUD complet,
+recherche, filtrage et documentation Swagger intégrée.
+
+================================================================================
+2. TECHNOLOGIES UTILISÉES
+================================================================================
+
+- Node.js (v20.20.1)
+- Express.js (v4.18.2) - Framework web
+- SQLite avec better-sqlite3 (v9.0.0) - Base de données
+- Swagger UI Express (v5.0.0) - Documentation interactive
+- YAMLJS (v0.3.0) - Parsing des fichiers YAML
+- CORS (v2.8.5) - Gestion cross-origin
+
+================================================================================
+3. STRUCTURE DU PROJET GÉNÉRÉ
+================================================================================
+
+blog-api/
+├── src/
+│   ├── app.js
+│   │   └─ Application Express principale
+│   │   └─ Initialisation de la BD
+│   │   └─ Middleware (CORS, JSON, Swagger)
+│   │   └─ Routage vers /api/articles
+│   │
+│   ├── routes/articles.js
+│   │   └─ Définition des 6 endpoints
+│   │   └─ Order: GET / → GET /search → GET /:id → POST → PUT → DELETE
+│   │   └─ Middleware de validation appliqué
+│   │
+│   ├── controllers/articleController.js
+│   │   └─ getAllArticles() - Liste avec filtres
+│   │   └─ searchArticles() - Recherche en titre/contenu
+│   │   └─ getArticleById() - Récupérer par ID
+│   │   └─ createArticle() - Créer un article
+│   │   └─ updateArticle() - Mettre à jour
+│   │   └─ deleteArticle() - Supprimer
+│   │   └─ Gestion des erreurs HTTP
+│   │
+│   ├── models/
+│   │   ├── database.js
+│   │   │   └─ Initialisation SQLite
+│   │   │   └─ Pragma foreign_keys
+│   │   │   └─ Création table articles
+│   │   │
+│   │   └── article.js
+│   │       └─ getAllArticles(filters) - Requêtes avec filtres
+│   │       └─ searchArticles(query) - Recherche LIKE
+│   │       └─ getArticleById(id)
+│   │       └─ createArticle(data)
+│   │       └─ updateArticle(id, data)
+│   │       └─ deleteArticle(id)
+│   │       └─ Parsing JSON des tags
+│   │
+│   └── middleware/validation.js
+│       └─ validateCreateArticle() - Validation POST
+│       └─ validateUpdateArticle() - Validation PUT
+│       └─ Vérifications obligatoires/types
+│
+├── docs/swagger.yaml
+│   └─ Documentation OpenAPI 3.0 complète
+│   └─ 6 endpoints documentés
+│   └─ Schémas et réponses d'erreur
+│   └─ Exemples de requêtes
+│
+├── package.json
+│   └─ Dépendances et scripts npm
+│
+├── README.md
+│   └─ Documentation complète du projet
+│
+└── blog.db (créé au lancement)
+    └─ Base de données SQLite
+
+================================================================================
+4. ENDPOINTS IMPLÉMENTÉS
+================================================================================
+
+1. GET /api/articles
+   ├─ Récupère tous les articles
+   ├─ Paramètres optionnels:
+   │  ├─ ?categorie= (filtrer par catégorie)
+   │  ├─ ?auteur= (filtrer par auteur)
+   │  └─ ?date= (filtrer par date YYYY-MM-DD)
+   ├─ Response: 200 OK + Array d'articles
+   └─ Exemple: http://localhost:3000/api/articles?categorie=Tech
+
+2. GET /api/articles/search?query=
+   ├─ Recherche des articles
+   ├─ Paramètre requis: query (terme de recherche)
+   ├─ Cherche dans titre ET contenu
+   ├─ Response: 200 OK + Array de résultats
+   └─ Exemple: http://localhost:3000/api/articles/search?query=Node.js
+
+3. GET /api/articles/:id
+   ├─ Récupère un article spécifique
+   ├─ Paramètre: id (nombre entier)
+   ├─ Response: 200 OK + Article ou 404 Not Found
+   └─ Exemple: http://localhost:3000/api/articles/1
+
+4. POST /api/articles
+   ├─ Crée un nouvel article
+   ├─ Champs obligatoires:
+   │  ├─ titre (string non-vide)
+   │  ├─ contenu (string non-vide)
+   │  └─ auteur (string non-vide)
+   ├─ Champs optionnels:
+   │  ├─ date (default: date du jour)
+   │  ├─ categorie (default: "Général")
+   │  └─ tags (array)
+   ├─ Validation: 400 Bad Request si données invalides
+   └─ Response: 201 Created + Article créé
+
+5. PUT /api/articles/:id
+   ├─ Met à jour un article existant
+   ├─ Champs modifiables:
+   │  ├─ titre
+   │  ├─ contenu
+   │  ├─ categorie
+   │  └─ tags
+   ├─ Au moins un champ requis
+   ├─ Article non trouvé: 404 Not Found
+   └─ Response: 200 OK + Article mis à jour
+
+6. DELETE /api/articles/:id
+   ├─ Supprime un article
+   ├─ Paramètre: id (nombre entier)
+   ├─ Article non trouvé: 404 Not Found
+   └─ Response: 200 OK + Confirmation
+
+================================================================================
+5. MODÈLE DE DONNÉES
+================================================================================
+
+TABLE: articles
+
+Colonnes:
+├─ id (INTEGER PRIMARY KEY AUTOINCREMENT)
+├─ titre (TEXT NOT NULL)
+├─ contenu (TEXT NOT NULL)
+├─ auteur (TEXT NOT NULL)
+├─ date (TEXT DEFAULT CURRENT_DATE)
+├─ categorie (TEXT DEFAULT 'Général')
+├─ tags (TEXT DEFAULT '[]')  ← Stocké en JSON, parsé à la lecture
+├─ created_at (DATETIME DEFAULT CURRENT_TIMESTAMP)
+└─ updated_at (DATETIME DEFAULT CURRENT_TIMESTAMP)
+
+Exemple d'article:
+{
+  "id": 1,
+  "titre": "Introduction à Node.js",
+  "contenu": "Node.js est un runtime JavaScript...",
+  "auteur": "Jean Dupont",
+  "date": "2026-03-22",
+  "categorie": "Tech",
+  "tags": ["javascript", "backend"],
+  "created_at": "2026-03-22 16:17:15",
+  "updated_at": "2026-03-22 16:17:15"
+}
+
+================================================================================
+6. CODES HTTP UTILISÉS
+================================================================================
+
+✅ 200 OK
+   └─ Requête réussie (GET, PUT, DELETE)
+
+✅ 201 Created
+   └─ Ressource créée avec succès (POST)
+
+✅ 400 Bad Request
+   └─ Données invalides ou paramètres manquants
+   └─ Exemples: titre vide, champs obligatoires manquants, ID invalide
+
+✅ 404 Not Found
+   └─ Ressource non trouvée
+   └─ Exemples: article inexistant, endpoint invalide
+
+✅ 500 Internal Server Error
+   └─ Erreur serveur non prévisible
+   └─ Gestion des exceptions
+
+================================================================================
+7. ARCHITECTURE ET PATTERNS
+================================================================================
+
+Pattern MVC (Model-View-Controller)
+├─ MODELS (models/)
+│  └─ Gestion de la base de données
+│  └─ Requêtes SQL
+│  └─ Logique data
+│
+├─ CONTROLLERS (controllers/)
+│  └─ Logique métier
+│  └─ Gestion des requêtes HTTP
+│  └─ Gestion des erreurs
+│
+└─ ROUTES (routes/)
+   └─ Définition des endpoints
+   └─ Association routes/controllers
+
+Middleware
+├─ CORS - Autorise les requêtes cross-origin
+├─ Express.json() - Parse les JSON
+├─ Validation - Valide les entrées avant controller
+└─ Swagger UI - Documentation interactive
+
+REST Principles
+├─ GET pour la lecture
+├─ POST pour la création
+├─ PUT pour la mise à jour
+├─ DELETE pour la suppression
+└─ Codes HTTP sémantiques
+
+================================================================================
+8. VALIDATION
+================================================================================
+
+Middleware: validateCreateArticle
+├─ Vérifie titre (obligatoire, non-vide, string)
+├─ Vérifie contenu (obligatoire, non-vide, string)
+├─ Vérifie auteur (obligatoire, non-vide, string)
+├─ Valide date (string si fourni)
+├─ Valide categorie (string si fourni)
+└─ Valide tags (array si fourni)
+
+Middleware: validateUpdateArticle
+├─ Au moins un champ doit être fourni
+├─ Vérifie titre (non-vide si fourni)
+├─ Vérifie contenu (non-vide si fourni)
+├─ Vérifie categorie (string si fourni)
+└─ Vérifie tags (array si fourni)
+
+Controllers
+├─ Valide les IDs (nombre entier)
+├─ Vérifie l'existence avant traitement
+└─ Retourne des erreurs explicites
+
+================================================================================
+9. FEATURES SPÉCIALES
+================================================================================
+
+✅ Gestion des Tags en JSON
+   └─ Stocké en TEXT dans SQLite
+   └─ Parsé JSON.parse() à la lecture
+   └─ Stringifié JSON.stringify() à l'écriture
+   └─ Retourné comme array au client
+
+✅ Ordre des routes
+   └─ GET / AVANT GET /search AVANT GET /:id
+   └─ Sinon "search" serait interprété comme ID
+   └─ Important pour Express router
+
+✅ Filtrage multi-paramètres
+   └─ Combine les filtres avec AND
+   └─ Paramètres optionnels
+   └─ Supprime les undefined avant requête
+
+✅ Documentation Swagger interactive
+   └─ Consultable à /api-docs
+   └─ Tous les 6 endpoints documentés
+   └─ Schémas, exemples, erreurs
+   └─ Format OpenAPI 3.0
+
+✅ Tous les commentaires en FRANÇAIS
+   └─ Code, routes, controllers, modèles
+   └─ Lisibilité pour francophones
+
+================================================================================
+10. INSTALLATION ET DÉMARRAGE
+================================================================================
+
+Prérequis:
+├─ Node.js v14+
+└─ npm
+
+Installation:
+├─ cd /home/hp-pavilion/blog-api
+├─ npm install
+└─ ✅ DÉJÀ FAIT - 120 packages installés
+
+Démarrage:
+├─ npm start
+│  └─ Lance le serveur sur http://localhost:3000
+│  └─ Crée blog.db automatiquement
+│  └─ Affiche messages de confirmation
+│
+├─ npm run dev
+│  └─ Mode développement avec hot-reload
+│
+└─ Accès:
+   ├─ API: http://localhost:3000
+   ├─ Documentation: http://localhost:3000/api-docs
+   └─ Endpoint de base: http://localhost:3000
+
+================================================================================
+
+FIN DU RÉSUMÉ
+
+Projet complété le 22 Mars 2026 - Tous les requis satisfaits ✅
